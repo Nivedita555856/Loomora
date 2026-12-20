@@ -1,0 +1,11 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+test_loomora.db
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+server.log
