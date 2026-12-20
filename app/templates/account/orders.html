@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}My orders | Loomora{% endblock %}
+{% block page %}account{% endblock %}
+{% block content %}
+<div class="container account-grid">
+  {% set active = "orders" %}{% include "account/_nav.html" %}
+  <div>
+    <h1 style="margin-bottom:18px">My orders</h1>
+    {% for o in orders %}{% include "account/_order_card.html" %}{% else %}
+    <div class="empty">{{ icon("package", 40) }}<h3>No orders yet</h3><p class="muted">When you place an order, it will appear here.</p><a class="btn" href="/shop">Start shopping</a></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

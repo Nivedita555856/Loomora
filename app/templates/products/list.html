@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/macros.html" import product_card, banner_attrs, countdown %}
+{% block title %}{{ title }} | Loomora{% endblock %}
+{% block page %}{{ page_kind }}{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a>{{ icon("chevron-right", 14) }}{% if page_kind == "promotion" %}<a href="/deals">Deals</a>{{ icon("chevron-right", 14) }}{% endif %}<span>{{ title }}</span></nav>
+
+  <div class="listing-head">
+    <div>
+      <h1>{{ title }}</h1>
+      <p>{% if subtitle %}{{ subtitle }} · {% endif %}{{ total }} product{{ '' if total == 1 else 's' }}</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn ghost sm filter-btn" type="button" data-open="filter-form">{{ icon("sliders-horizontal", 16) }}Filters</button>
+      <label class="sr-only" for="sort-select">Sort by</label>
+      <select class="select" id="sort-select">{% for key, label in sorts.items() %}<option value="{{ key }}" {{ 'selected' if filters.sort == key }}>{{ label }}</option>{% endfor %}</select>
+    </div>
+  </div>
+
+  {% if promo %}
+  <div class="inline-banner" style="background:var(--brand-soft)">
+    <div>
+      <h3>{{ promo.headline }}</h3>
+      <p class="muted small" style="margin-top:4px">{{ promo.description }}{% if promo.offer_type == "bogo" %} Discount is applied automatically in your bag.{% elif promo.offer_type == "percent_off" %} Prices below already include the extra discount.{% endif %}</p>
+    </div>
+    <div class="row wrap">
+      {% if promo.show_countdown %}{{ countdown(promo.ends_at) }}{% endif %}
+      {% if promo.coupon_code %}<span class="pill dark" data-zl-coupon="{{ promo.coupon_code }}" data-placement="promotion">Code {{ promo.coupon_code }}</span><button class="btn sm ghost" type="button" data-copy="{{ promo.coupon_code }}">{{ icon("copy", 14) }}Copy code</button>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% for b in category_banners or [] %}
+  <a class="inline-banner" href="/promo/{{ b.id }}" style="background:{{ b.bg_color }};color:{{ b.text_color }}" {{ banner_attrs(b, loop.index) }}>
+    <div><span class="eyebrow" style="color:{{ b.accent_color }};margin-bottom:4px">{{ b.eyebrow }}</span><h3>{{ b.title }}</h3><p class="small" style="opacity:.8;margin-top:4px">{{ b.subtitle }}</p></div>
+    <span class="btn sm" style="background:{{ b.accent_color }};border-color:{{ b.accent_color }}">{{ b.cta_label }}</span>
+  </a>
+  {% endfor %}
+
+  <div class="listing">
+    <form class="filters" id="filter-form" method="get" aria-label="Filters">
+      <div class="row between filter-btn"><h3>Filters</h3><button class="icon-btn" type="button" data-close="filter-form" aria-label="Close filters">{{ icon("x") }}</button></div>
+      {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+      <input type="hidden" name="sort" value="{{ filters.sort }}">
+      {% if facet_categories and page_kind != "category" %}
+      <div><h4>Category</h4><div class="chips">
+        <label class="chip"><input type="radio" name="cat" value="" {{ 'checked' if not filters.category }}>All</label>
+        {% for c in facet_categories %}<label class="chip"><input type="radio" name="cat" value="{{ c.slug }}" {{ 'checked' if filters.category == c.slug }}>{{ c.name }}</label>{% endfor %}
+      </div></div>
+      {% endif %}
+      <div>
+        <h4>Price</h4>
+        <div class="price-inputs">
+          <input class="input" type="number" name="min_price" min="0" step="1" placeholder="Min ₹" value="{{ filters.min_price if filters.min_price is not none else '' }}" aria-label="Minimum price">
+          <input class="input" type="number" name="max_price" min="0" step="1" placeholder="Max ₹" value="{{ filters.max_price if filters.max_price is not none else '' }}" aria-label="Maximum price">
+        </div>
+        <div class="chips" style="margin-top:10px">
+          {% for lo, hi, label in [(0, 999, "Under ₹999"), (1000, 1999, "₹1,000 – ₹1,999"), (2000, 4999, "₹2,000 – ₹4,999"), (5000, none, "₹5,000+")] %}
+          <a class="chip {{ 'active' if filters.min_price == lo and (filters.max_price == hi) }}" href="?{% for k, v in query_params if k not in ('min_price', 'max_price') %}{{ k }}={{ v|urlencode }}&{% endfor %}min_price={{ lo }}{% if hi %}&max_price={{ hi }}{% endif %}">{{ label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% if sizes %}<div><h4>Size</h4><div class="chips">{% for s in sizes %}<label class="chip"><input type="checkbox" name="size" value="{{ s }}" {{ 'checked' if s in filters.sizes }}>{{ s }}</label>{% endfor %}</div></div>{% endif %}
+      {% if colors %}<div><h4>Colour</h4><div class="chips">{% for name, hex in colors %}<label class="chip"><input type="checkbox" name="color" value="{{ name }}" {{ 'checked' if name in filters.colors }}><span class="dot" style="background:{{ hex }}"></span>{{ name }}</label>{% endfor %}</div></div>{% endif %}
+      <div class="row"><button class="btn sm" type="submit">Apply</button>{% if filters.active %}<a class="btn sm ghost" href="?{% if filters.q %}q={{ filters.q|urlencode }}&{% endif %}sort={{ filters.sort }}">Clear all</a>{% endif %}</div>
+    </form>
+
+    <div>
+      {% if filters.active %}
+      <div class="active-filters">
+        {% if filters.category %}<span class="pill dark">{{ filters.category|replace('-', ' ')|title }}</span>{% endif %}
+        {% if filters.min_price is not none or filters.max_price is not none %}<span class="pill dark">{{ filters.min_price|inr if filters.min_price is not none else '₹0' }} – {{ filters.max_price|inr if filters.max_price is not none else 'any' }}</span>{% endif %}
+        {% for s in filters.sizes %}<span class="pill dark">Size {{ s }}</span>{% endfor %}
+        {% for c in filters.colors %}<span class="pill dark">{{ c }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      {% if products %}
+      <div class="grid products">{% for p in products %}{{ product_card(p, prices, wishlist_ids) }}{% endfor %}</div>
+      {% if pages > 1 %}
+      <nav class="pager" aria-label="Pagination">
+        {% set base %}?{% for k, v in query_params %}{{ k }}={{ v|urlencode }}&{% endfor %}{% endset %}
+        {% if page > 1 %}<a href="{{ base }}page={{ page - 1 }}" aria-label="Previous page">{{ icon("chevron-left", 16) }}</a>{% endif %}
+        {% for n in range(1, pages + 1) %}{% if n == page %}<span class="current">{{ n }}</span>{% else %}<a href="{{ base }}page={{ n }}">{{ n }}</a>{% endif %}{% endfor %}
+        {% if page < pages %}<a href="{{ base }}page={{ page + 1 }}" aria-label="Next page">{{ icon("chevron-right", 16) }}</a>{% endif %}
+      </nav>
+      {% endif %}
+      {% else %}
+      <div class="empty">
+        {{ icon("search", 36) }}
+        <h3>No products match</h3>
+        <p class="muted">Try removing a filter or searching for something else.</p>
+        <a class="btn" href="/shop">Browse all products</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

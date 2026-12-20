@@ -1,0 +1,4 @@
+{% if suggestions %}
+{% for p in suggestions %}<a href="/p/{{ p.slug }}"><img src="{{ p.image_for() }}" alt=""><span><span style="display:block;font-weight:500">{{ p.name }}</span><span class="muted small">{{ prices.of(p).price|inr }}</span></span></a>{% endfor %}
+<a class="all" href="/search?q={{ q|urlencode }}">See all results for “{{ q }}”</a>
+{% elif q|length >= 2 %}<a class="all" href="/search?q={{ q|urlencode }}">Search for “{{ q }}”</a>{% endif %}

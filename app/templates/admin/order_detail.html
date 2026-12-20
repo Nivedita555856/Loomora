@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block admin %}
+<div class="admin-head">
+  <div><h1>Order {{ order.number }}</h1><p class="muted">{{ order.created_at|ist }}{% if order.campaign %} · From banner campaign <strong>{{ order.campaign }}</strong>{% endif %}</p></div>
+  <form method="post" action="/admin/orders/{{ order.id }}/status" class="row">
+    <select class="select" name="status" aria-label="Order status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if order.status == s }}>{{ s|capitalize }}</option>{% endfor %}</select>
+    <button class="btn sm" type="submit">Update status</button>
+  </form>
+</div>
+{% include "partials/order_body.html" %}
+{% endblock %}

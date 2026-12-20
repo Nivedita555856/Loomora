@@ -1,0 +1,4 @@
+<a class="order-card" href="/account/orders/{{ o.number }}">
+  <div class="row between wrap"><div><strong>{{ o.number }}</strong><div class="muted small">{{ o.created_at|ist }} · {{ o.item_count }} item{{ 's' if o.item_count != 1 }}</div></div><div class="row"><span class="status {{ o.status }}">{{ o.status }}</span><strong>{{ o.total|inr }}</strong></div></div>
+  <div class="thumb-row">{% for i in o.items[:5] %}<img src="{{ i.image_url }}" alt="{{ i.product_name }}">{% endfor %}</div>
+</a>

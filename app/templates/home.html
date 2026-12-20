@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/macros.html" import product_card, banner_art, banner_attrs, promo_card, countdown, coupon_ticket %}
+{% block page %}home{% endblock %}
+{% block content %}
+<div class="container">
+  {% if hero %}
+  <section class="hero" data-hero aria-roledescription="carousel" style="color:{{ hero[0].text_color }}">
+    <div class="hero-track">
+      {% for b in hero %}
+      <a href="/promo/{{ b.id }}" class="hero-slide {{ 'active' if loop.first }}" style="background:{{ b.bg_color }};color:{{ b.text_color }}" data-text="{{ b.text_color }}" {{ banner_attrs(b, loop.index) }} aria-label="{{ b.eyebrow }}: {{ b.title }}">
+        <div class="hero-copy">
+          <span class="eyebrow" style="color:{{ b.accent_color }}">{{ b.eyebrow }}</span>
+          <h1>{{ b.title }}</h1>
+          <p>{{ b.subtitle }}</p>
+          <span class="btn" style="background:{{ b.accent_color }};border-color:{{ b.accent_color }}">{{ b.cta_label }} {{ icon("arrow-right", 18) }}</span>
+        </div>
+        <div class="hero-art">{{ banner_art(b) }}</div>
+      </a>
+      {% endfor %}
+    </div>
+    {% if hero|length > 1 %}
+    <div class="hero-dots">{% for b in hero %}<button type="button" class="{{ 'active' if loop.first }}" aria-label="Show slide {{ loop.index }}"></button>{% endfor %}</div>
+    <div class="hero-arrows"><button type="button" data-hero-prev aria-label="Previous slide">{{ icon("chevron-left", 18) }}</button><button type="button" data-hero-next aria-label="Next slide">{{ icon("chevron-right", 18) }}</button></div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <div class="perks">
+    <div class="perk">{{ icon("truck", 22) }}<div><strong>Free delivery</strong><span>On orders over ₹999</span></div></div>
+    <div class="perk">{{ icon("rotate-ccw", 22) }}<div><strong>Easy returns</strong><span>Within 15 days</span></div></div>
+    <div class="perk">{{ icon("badge-percent", 22) }}<div><strong>Weekly offers</strong><span>New deals every week</span></div></div>
+    <div class="perk">{{ icon("shield-check", 22) }}<div><strong>Secure checkout</strong><span>Simulated, no card details</span></div></div>
+  </div>
+</div>
+
+{% if deal and deal_products %}
+<section class="section">
+  <div class="container">
+    <div class="deal-box" data-deal>
+      <div class="section-head">
+        <div><h2>{{ deal.name }}</h2><p>{{ deal.headline }}</p></div>
+        <div class="row wrap">{{ countdown(deal.ends_at) }}<a class="link" href="/deals/{{ deal.slug }}" data-zl-promotion="{{ deal.slug }}" data-offer-type="{{ deal.offer_type }}">View all {{ icon("arrow-right", 16) }}</a></div>
+      </div>
+      <div class="rail">{% for p in deal_products %}{{ product_card(p, prices, wishlist_ids) }}{% endfor %}</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if strips %}
+<section class="section tight">
+  <div class="container promo-grid">{% for b in strips %}{{ promo_card(b, loop.index) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if trending %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><h2>Trending now</h2><p>What everyone is shopping this week</p></div><a class="link" href="/shop?sort=popular">Shop all {{ icon("arrow-right", 16) }}</a></div>
+    <div class="rail">{% for p in trending %}{{ product_card(p, prices, wishlist_ids) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><h2>Shop by vibe</h2><p>Tell us the occasion and Loomora AI matches the pieces</p></div><span class="ai-chip">AI picks</span></div>
+    <div class="vibe-chips" role="tablist" aria-label="Choose a vibe">
+      {% for slug, v in vibes.items() %}<button type="button" class="vibe-chip {{ 'active' if loop.first }}" data-vibe hx-get="/vibe/{{ slug }}" hx-target="#vibe-results" hx-swap="innerHTML"><strong>{{ v[0] }}</strong><span>{{ v[1] }}</span></button>{% endfor %}
+    </div>
+    <div id="vibe-results" data-reco="shop_by_vibe" hx-get="/vibe/{{ vibes.keys()|first }}?auto=1" hx-trigger="load" hx-swap="innerHTML"><div class="rail vibe-loading"></div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><h2>Shop by category</h2></div></div>
+    <div class="cats">
+      {% for c in departments + styles %}
+      <a href="/c/{{ c.slug }}" class="cat-tile" style="background:{{ c.art_color }}14">
+        <div><h3>{{ c.name }}</h3><p>{{ c.tagline }}</p></div>
+        <img src="/art/{{ c.art }}/plain/{{ c.art_color|replace('#', '') }}/0.svg" alt="" loading="lazy">
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if new_arrivals %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><h2>New arrivals</h2><p>Fresh styles, just landed</p></div><a class="link" href="/shop?sort=newest">See what's new {{ icon("arrow-right", 16) }}</a></div>
+    <div class="rail">{% for p in new_arrivals %}{{ product_card(p, prices, wishlist_ids) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if coupons %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><h2>Coupons for you</h2><p>Copy a code and apply it in your bag</p></div><a class="link" href="/offers">All offers {{ icon("arrow-right", 16) }}</a></div>
+    <div class="coupons">{% for c in coupons[:4] %}{{ coupon_ticket(c) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if best_sellers %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><h2>Best sellers</h2><p>Customer favourites, loved again and again</p></div><a class="link" href="/shop?sort=popular">Shop best sellers {{ icon("arrow-right", 16) }}</a></div>
+    <div class="rail">{% for p in best_sellers %}{{ product_card(p, prices, wishlist_ids) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if seasonal %}
+<section class="section">
+  <div class="container season-grid">{% for b in seasonal %}{{ promo_card(b, loop.index) }}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% from "partials/macros.html" import field, select_field, checkbox, datetime_field, form_error %}
+{% block admin %}
+<div class="admin-head"><h1>{{ "Edit coupon " ~ coupon.code if coupon else "New coupon" }}</h1></div>
+{{ form_error(errors) }}
+<form method="post" action="{{ '/admin/coupons/%d'|format(coupon.id) if coupon else '/admin/coupons/new' }}" novalidate>
+  <div class="form-card">
+    <h3>Coupon</h3>
+    <div class="form-grid">
+      {{ field("code", "Code", values, errors, attrs='required maxlength="20" style="text-transform:uppercase"', placeholder="STYLE20") }}
+      {{ field("title", "Title", values, errors, attrs='required') }}
+      {{ field("description", "Description", values, errors, full=True) }}
+      {{ select_field("discount_type", "Discount type", [("percent", "Percentage"), ("flat", "Flat amount (₹)")], values, errors) }}
+      {{ field("discount_value", "Discount value", values, errors, type="number", attrs='min="1" step="0.01" required') }}
+      {{ field("max_discount", "Maximum discount ₹ (optional)", values, errors, type="number", attrs='min="1" step="0.01"') }}
+      {{ field("min_cart_value", "Minimum cart value ₹", values, errors, type="number", attrs='min="0" step="0.01"') }}
+      {{ field("usage_limit", "Total usage limit (optional)", values, errors, type="number", attrs='min="1"') }}
+    </div>
+  </div>
+  <div class="form-card">
+    <h3>Eligibility</h3>
+    <div class="form-grid">
+      {{ select_field("category_id", "Only this category", category_options, values, errors, blank="Any category") }}
+      <div class="field"><label>&nbsp;</label>{{ checkbox("first_order_only", "First order only", values) }}</div>
+      <div class="field full"><label for="f-products">Only these products (optional)</label>
+        <select id="f-products" name="product_ids" multiple class="multi">{% for p in products_all %}<option value="{{ p.id }}" {{ 'selected' if p.id in values.get('product_ids', []) }}>{{ p.name }}</option>{% endfor %}</select></div>
+    </div>
+  </div>
+  <div class="form-card">
+    <h3>Validity</h3>
+    <div class="form-grid">{{ datetime_field("valid_from", "Valid from", values, errors) }}{{ datetime_field("valid_until", "Valid until", values, errors) }}</div>
+    <div class="row wrap" style="margin-top:14px;gap:20px">{{ checkbox("is_active", "Active", values) }}{{ checkbox("is_public", "Show on offers page", values) }}</div>
+  </div>
+  <div class="row"><button class="btn" type="submit">Save coupon</button><a class="btn ghost" href="/admin/coupons">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ title }} | Loomora{% endblock %}
+{% block page %}error{% endblock %}
+{% block content %}
+<div class="container"><div class="empty" style="margin-top:48px">{{ icon("circle-alert", 40) }}<h3>{{ title }}</h3><p class="muted">{{ message }}</p><div class="row" style="justify-content:center"><a class="btn" href="/">Go to home</a><a class="btn ghost" href="/shop">Browse products</a></div></div></div>
+{% endblock %}

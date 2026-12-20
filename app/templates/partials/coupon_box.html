@@ -1,0 +1,32 @@
+{% from "partials/icons.html" import icon %}
+<div class="panel">
+  <h3 class="row" style="gap:8px;font-size:17px">{{ icon("ticket-percent", 20) }}Coupons</h3>
+  {% if totals.coupon and totals.coupon.ok %}
+  <div class="coupon-applied">
+    <span><strong>{{ totals.coupon.code }}</strong> applied · you save {{ totals.coupon_discount|inr }}</span>
+    <form method="post" action="/cart/coupon/remove" hx-post="/cart/coupon/remove" hx-target="#{{ target }}-body" hx-swap="outerHTML"><input type="hidden" name="target" value="{{ target }}"><button class="text-btn" type="submit">Remove</button></form>
+  </div>
+  {% else %}
+  {% if totals.coupon and not totals.coupon.ok %}
+  <div class="coupon-applied warn" style="margin-bottom:12px">
+    <span><strong>{{ totals.coupon.code }}</strong> is not applied: {{ totals.coupon.message }}</span>
+    <form method="post" action="/cart/coupon/remove" hx-post="/cart/coupon/remove" hx-target="#{{ target }}-body" hx-swap="outerHTML"><input type="hidden" name="target" value="{{ target }}"><button class="text-btn" type="submit">Remove</button></form>
+  </div>
+  {% endif %}
+  <form class="coupon-form" method="post" action="/cart/coupon" hx-post="/cart/coupon" hx-target="#{{ target }}-body" hx-swap="outerHTML">
+    <input type="hidden" name="target" value="{{ target }}">
+    <input class="input" name="code" placeholder="Enter coupon code" maxlength="40" aria-label="Coupon code" required>
+    <button class="btn sm" type="submit" style="height:46px">Apply</button>
+  </form>
+  {% if available_coupons %}
+  <div class="coupon-options">
+    {% for c in available_coupons %}
+    <div class="coupon-option" data-zl-coupon="{{ c.code }}" data-placement="{{ target }}">
+      <div><strong>{{ c.code }}</strong><div class="muted">{{ c.description }}</div></div>
+      <form method="post" action="/cart/coupon" hx-post="/cart/coupon" hx-target="#{{ target }}-body" hx-swap="outerHTML"><input type="hidden" name="target" value="{{ target }}"><input type="hidden" name="code" value="{{ c.code }}"><button class="btn sm ghost" type="submit">Apply</button></form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endif %}
+</div>

@@ -1,0 +1,7 @@
+<div class="sum-row"><span>Total MRP ({{ totals.item_count }} item{{ 's' if totals.item_count != 1 }})</span><span>{{ totals.mrp_total|inr }}</span></div>
+{% if totals.product_savings > 0 %}<div class="sum-row"><span>Discount on MRP</span><span class="save">-{{ totals.product_savings|inr }}</span></div>{% endif %}
+{% if totals.offer_discount > 0 %}<div class="sum-row"><span>Buy 2 Get 1 offer</span><span class="save">-{{ totals.offer_discount|inr }}</span></div>{% endif %}
+{% if totals.coupon_discount > 0 %}<div class="sum-row"><span>Coupon ({{ totals.coupon.code }})</span><span class="save">-{{ totals.coupon_discount|inr }}</span></div>{% endif %}
+<div class="sum-row"><span>Delivery</span><span>{% if totals.shipping > 0 %}{{ totals.shipping|inr }}{% else %}<span class="save">FREE</span>{% endif %}</span></div>
+<div class="sum-row total"><span>Total payable</span><span>{{ totals.total|inr }}</span></div>
+{% if totals.total_savings > 0 %}<div class="saving">You save {{ totals.total_savings|inr }} on this order</div>{% endif %}

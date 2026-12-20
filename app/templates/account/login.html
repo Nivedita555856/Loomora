@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/macros.html" import field %}
+{% block title %}Sign in | Loomora{% endblock %}
+{% block page %}login{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth-card panel">
+    <h1>Welcome back</h1>
+    <p class="muted" style="margin-bottom:20px">Sign in to see your orders and saved items.</p>
+    {% if errors.get('form') %}<div class="alert error" style="margin-bottom:14px">{{ icon("circle-alert", 18) }}{{ errors.form }}</div>{% endif %}
+    <form method="post" action="/login" class="stack" novalidate>
+      <input type="hidden" name="next" value="{{ next }}">
+      {{ field("email", "Email", values, errors, type="email", attrs='autocomplete="email" required') }}
+      {{ field("password", "Password", {}, errors, type="password", attrs='autocomplete="current-password" required') }}
+      <button class="btn block" type="submit">Sign in</button>
+    </form>
+    <p class="muted" style="margin-top:18px;text-align:center">New to Loomora? <a class="link" href="/register?next={{ next|urlencode }}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

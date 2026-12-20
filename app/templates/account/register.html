@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/macros.html" import field %}
+{% block title %}Create account | Loomora{% endblock %}
+{% block page %}register{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth-card panel">
+    <h1>Create your account</h1>
+    <p class="muted" style="margin-bottom:20px">Get 10% off your first order with WELCOME10.</p>
+    <form method="post" action="/register" class="stack" novalidate>
+      <input type="hidden" name="next" value="{{ next }}">
+      {{ field("name", "Full name", values, errors, attrs='autocomplete="name" required maxlength="80"') }}
+      {{ field("email", "Email", values, errors, type="email", attrs='autocomplete="email" required') }}
+      {{ field("phone", "Mobile number (optional)", values, errors, type="tel", attrs='autocomplete="tel-national" inputmode="numeric" maxlength="10"') }}
+      {{ field("password", "Password", {}, errors, type="password", attrs='autocomplete="new-password" minlength="8" required', placeholder="At least 8 characters") }}
+      <button class="btn block" type="submit">Create account</button>
+    </form>
+    <p class="muted" style="margin-top:18px;text-align:center">Already have an account? <a class="link" href="/login?next={{ next|urlencode }}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

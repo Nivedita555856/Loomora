@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/macros.html" import field %}
+{% block title %}My account | Loomora{% endblock %}
+{% block page %}account{% endblock %}
+{% block content %}
+{% set v = values if values else {"name": user.name, "phone": user.phone, "address_line": user.address_line, "city": user.city, "state": user.state, "pincode": user.pincode} %}
+<div class="container account-grid">
+  {% set active = "profile" %}{% include "account/_nav.html" %}
+  <div class="stack">
+    <div><h1>Hello, {{ user.name.split()[0] }}</h1><p class="muted">{{ user.email }}</p></div>
+    <form method="post" action="/account" class="panel" novalidate>
+      <h3 style="font-size:17px">Profile and saved address</h3>
+      <div class="form-grid">
+        {{ field("name", "Full name", v, errors, attrs='required maxlength="80"') }}
+        {{ field("phone", "Mobile number", v, errors, type="tel", attrs='inputmode="numeric" maxlength="10"') }}
+        {{ field("address_line", "Address", v, errors, full=True, attrs='maxlength="255"') }}
+        {{ field("city", "City", v, errors) }}
+        {{ field("state", "State", v, errors) }}
+        {{ field("pincode", "PIN code", v, errors, attrs='inputmode="numeric" maxlength="6"') }}
+      </div>
+      <button class="btn" type="submit" style="margin-top:16px">Save changes</button>
+    </form>
+    {% if recent %}
+    <div class="row between"><h2 style="font-size:22px">Recent orders</h2><a class="link" href="/account/orders">View all</a></div>
+    {% for o in recent %}{% include "account/_order_card.html" %}{% endfor %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

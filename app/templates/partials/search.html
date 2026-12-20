@@ -1,0 +1,7 @@
+{% from "partials/icons.html" import icon %}<form class="search" action="/search" method="get" role="search" data-search>
+  {{ icon("search", 18) }}
+  <input type="search" name="q" value="{{ filters.q if filters is defined and filters.q else '' }}" placeholder="Search kurtas, sneakers, sarees…" aria-label="Search products" autocomplete="off" maxlength="80"
+    hx-get="/search/suggest" hx-trigger="input changed delay:250ms, focus" hx-target="next .suggest" hx-swap="innerHTML">
+  <button type="submit" aria-label="Search">{{ icon("arrow-right", 18) }}</button>
+  <div class="suggest"></div>
+</form>

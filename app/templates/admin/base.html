@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Admin | Loomora{% endblock %}
+{% block page %}admin{% endblock %}
+{% block content %}
+<div class="container admin">
+  <nav class="admin-nav" aria-label="Admin">
+    {% for key, label, ic, href in [("dashboard", "Dashboard", "layout-dashboard", "/admin"), ("products", "Products", "shirt", "/admin/products"), ("inventory", "Inventory", "boxes", "/admin/inventory"), ("categories", "Categories", "folder", "/admin/categories"), ("banners", "Banners", "megaphone", "/admin/banners"), ("promotions", "Promotions", "percent", "/admin/promotions"), ("coupons", "Coupons", "ticket-percent", "/admin/coupons"), ("orders", "Orders", "receipt", "/admin/orders"), ("performance", "Performance", "chart-column", "/admin/performance")] %}
+    <a href="{{ href }}" class="{{ 'active' if section == key }}">{{ icon(ic, 18) }}{{ label }}</a>
+    {% endfor %}
+    <a href="/" target="_blank">{{ icon("external-link", 18) }}View store</a>
+  </nav>
+  <div>{% block admin %}{% endblock %}</div>
+</div>
+{% endblock %}

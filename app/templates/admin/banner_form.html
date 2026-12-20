@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% from "partials/macros.html" import field, select_field, checkbox, datetime_field, color_field, form_error %}
+{% block admin %}
+<div class="admin-head"><h1>{{ "Edit banner" if banner else "New banner" }}</h1></div>
+{{ form_error(errors) }}
+<form method="post" action="{{ '/admin/banners/%d'|format(banner.id) if banner else '/admin/banners/new' }}" enctype="multipart/form-data" novalidate>
+  <div class="form-card">
+    <h3>Content</h3>
+    <div class="form-grid">
+      {{ field("campaign", "Campaign ID (for zLens)", values, errors, placeholder="summer_sale", attrs='pattern="[a-z0-9_]{2,60}" required') }}
+      {{ select_field("placement", "Placement", [("hero", "Homepage hero"), ("strip", "Homepage offer strip"), ("seasonal", "Homepage seasonal"), ("category", "Category page")], values, errors) }}
+      {{ field("eyebrow", "Eyebrow", values, errors, placeholder="Festive Sale") }}
+      {{ field("title", "Title", values, errors, attrs='required') }}
+      {{ field("subtitle", "Subtitle", values, errors, full=True) }}
+      {{ field("cta_label", "Button text", values, errors) }}
+      {{ field("position", "Order", values, errors, type="number") }}
+    </div>
+  </div>
+  <div class="form-card">
+    <h3>Link</h3>
+    <p class="muted small" style="margin-bottom:12px">Choose one. A promotion takes priority, then category, product and custom link.</p>
+    <div class="form-grid">
+      {{ select_field("promotion_id", "Promotion", promotion_options, values, errors, blank="None") }}
+      {{ select_field("category_id", "Category", category_options, values, errors, blank="None") }}
+      {{ select_field("product_id", "Product", product_options, values, errors, blank="None") }}
+      {{ field("link_url", "Custom link", values, errors, placeholder="/offers") }}
+    </div>
+  </div>
+  <div class="form-card">
+    <h3>Look</h3>
+    <div class="form-grid three">
+      {{ color_field("bg_color", "Background", values, errors) }}
+      {{ color_field("accent_color", "Accent", values, errors) }}
+      {{ color_field("text_color", "Text", values, errors) }}
+    </div>
+    <div class="form-grid" style="margin-top:14px">
+      {{ field("art", "Illustrations (type:colour, comma separated)", values, errors, full=True, placeholder="lehenga:b4235a,kurta:d97706") }}
+      <div class="field full"><label>Or upload a banner photo</label><input type="file" name="image" accept="image/*" style="padding-top:10px">{% if banner and banner.image_url %}<label class="check" style="margin-top:6px"><input type="checkbox" name="remove_image" value="1">Remove current photo</label>{% endif %}</div>
+    </div>
+  </div>
+  <div class="form-card">
+    <h3>Schedule</h3>
+    <div class="form-grid">{{ datetime_field("starts_at", "Starts", values, errors) }}{{ datetime_field("ends_at", "Ends", values, errors) }}</div>
+    <div style="margin-top:14px">{{ checkbox("is_active", "Active", values) }}</div>
+  </div>
+  <div class="row"><button class="btn" type="submit">Save banner</button><a class="btn ghost" href="/admin/banners">Cancel</a></div>
+</form>
+{% endblock %}

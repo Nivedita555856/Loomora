@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% block admin %}
+<div class="admin-head"><h1>Inventory</h1>
+  <form method="get" class="row"><input class="input" name="q" value="{{ q }}" placeholder="Product or SKU" style="width:200px"><label class="check"><input type="checkbox" name="low" value="1" {{ 'checked' if low }} onchange="this.form.submit()">Low stock only (≤ {{ low_stock }})</label><button class="btn sm ghost" type="submit">Filter</button></form>
+</div>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Product</th><th>SKU</th><th>Size</th><th>Colour</th><th>Stock</th></tr></thead>
+  <tbody>{% for v in rows %}
+  <tr>
+    <td><a class="link" href="/admin/products/{{ v.product_id }}#variants">{{ v.product.name }}</a></td>
+    <td class="small">{{ v.sku }}</td><td>{{ v.size }}</td><td>{{ v.color }}</td>
+    <td><form method="post" action="/admin/variants/{{ v.id }}" class="row" style="gap:6px"><input type="hidden" name="back" value="{{ request.url.path }}?{{ request.url.query }}"><input class="input {{ 'danger' if v.stock <= low_stock }}" type="number" name="stock" min="0" value="{{ v.stock }}" aria-label="Stock for {{ v.sku }}"><button class="btn sm ghost" type="submit">Save</button></form></td>
+  </tr>{% else %}<tr><td colspan="5" class="muted">No matching variants.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ promo.name }} has ended | Loomora{% endblock %}
+{% block content %}
+<div class="container"><div class="empty" style="margin-top:40px">{{ icon("clock", 36) }}<h3>{{ promo.name }} has ended</h3><p class="muted">This offer is no longer running. See what's live now.</p><a class="btn" href="/deals">View live deals</a></div></div>
+{% endblock %}

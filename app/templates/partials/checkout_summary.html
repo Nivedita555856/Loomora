@@ -1,0 +1,20 @@
+{% from "partials/icons.html" import icon %}
+<div id="checkout-body">
+  <div class="panel">
+    <h3 style="font-size:17px">Order summary</h3>
+    {% for ln in totals.lines %}
+    <div class="mini-line">
+      <img src="{{ ln.image_url }}" alt="{{ ln.product.name }} in {{ ln.variant.color }}">
+      <div><div style="font-weight:600">{{ ln.product.name }}</div><div class="muted">Size {{ ln.variant.size }} · {{ ln.variant.color }} · Qty {{ ln.quantity }}</div>{% if ln.free_units %}<div class="success small">{{ ln.free_units }} free with Buy 2 Get 1</div>{% endif %}</div>
+      <strong>{{ ln.line_total|inr }}</strong>
+    </div>
+    {% endfor %}
+    <a class="link small" href="/cart" style="margin-top:6px">Edit bag</a>
+  </div>
+  {% set target = "checkout" %}{% include "partials/coupon_box.html" %}
+  <div class="panel">
+    {% include "partials/totals.html" %}
+    <button class="btn block brand" id="place-order" type="submit" form="checkout-form" style="margin-top:16px;height:52px">{{ icon("lock", 18) }}Place order · {{ totals.total|inr }}</button>
+    <p class="muted small" style="text-align:center;margin-top:10px">By placing this order you agree to our <a class="link" href="/info/terms">terms</a>.</p>
+  </div>
+</div>

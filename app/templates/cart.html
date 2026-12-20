@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Your bag | Loomora{% endblock %}
+{% block page %}cart{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="crumbs"><a href="/">Home</a>{{ icon("chevron-right", 14) }}<span>Bag</span></nav>
+  <div class="listing-head"><div><h1>Your bag</h1></div>{% if totals.lines %}<a class="link" href="/shop">Continue shopping</a>{% endif %}</div>
+  {% include "partials/cart_body.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% from "partials/icons.html" import icon %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Loomora | Fashion for every occasion{% endblock %}</title>
+  <meta name="description" content="{% block description %}Shop ethnic, western and casual fashion for women, men and kids. Festive deals, coupons and free delivery over ₹999.{% endblock %}">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css?v=2">
+  {% block head %}{% endblock %}
+</head>
+<body data-page="{% block page %}other{% endblock %}">
+  <div class="announce">Free delivery on orders over ₹999 · New here? Use <a href="/offers">WELCOME10</a> for 10% off your first order</div>
+  <header class="header">
+    <div class="container header-main">
+      <div class="row">
+        <button class="icon-btn menu-btn" data-open="menu-drawer" aria-label="Open menu">{{ icon("menu", 22) }}</button>
+        <a href="/" class="logo" aria-label="Loomora home"><img src="/static/img/logo.svg" alt="" width="30" height="30">Loomora</a>
+      </div>
+      {% include "partials/search.html" %}
+      <div class="header-actions">
+        <a class="icon-btn" href="{{ '/account' if user else '/login' }}" aria-label="Account" title="{{ user.name if user else 'Sign in' }}">{{ icon("user", 21) }}</a>
+        <a class="icon-btn" href="/wishlist" aria-label="Wishlist">{{ icon("heart", 21) }}<span class="badge-count" data-wish-count data-count="{{ wishlist_ids|length }}">{{ wishlist_ids|length }}</span></a>
+        <a class="icon-btn" href="/cart" aria-label="Shopping bag">{{ icon("shopping-bag", 21) }}<span class="badge-count" data-cart-count data-count="{{ cart_count }}">{{ cart_count }}</span></a>
+      </div>
+    </div>
+    <div class="container mobile-search" style="display:none">{% include "partials/search.html" %}</div>
+    <div class="container">
+      <nav class="nav" aria-label="Categories">
+        {% set path = request.url.path %}
+        <a href="/c/women" class="{{ 'active' if path == '/c/women' }}">Women</a>
+        <a href="/c/men" class="{{ 'active' if path == '/c/men' }}">Men</a>
+        <a href="/c/kids" class="{{ 'active' if path == '/c/kids' }}">Kids</a>
+        <a href="/c/ethnic-wear" class="{{ 'active' if path == '/c/ethnic-wear' }}">Ethnic</a>
+        <a href="/c/western-wear" class="{{ 'active' if path == '/c/western-wear' }}">Western</a>
+        <a href="/c/casual-wear" class="{{ 'active' if path == '/c/casual-wear' }}">Casual</a>
+        <a href="/c/footwear" class="{{ 'active' if path == '/c/footwear' }}">Footwear</a>
+        <a href="/c/accessories" class="{{ 'active' if path == '/c/accessories' }}">Accessories</a>
+        <a href="/deals" class="deal {{ 'active' if path.startswith('/deals') }}">Deals</a>
+        <a href="/offers" class="{{ 'active' if path == '/offers' }}">Coupons</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="drawer" id="menu-drawer">
+    <div class="drawer-backdrop" data-close="menu-drawer"></div>
+    <div class="drawer-panel">
+      <div class="row between" style="margin-bottom:8px"><span class="logo" style="font-size:22px">Loomora</span><button class="icon-btn" data-close="menu-drawer" aria-label="Close menu">{{ icon("x") }}</button></div>
+      {% for label, href in [("Women", "/c/women"), ("Men", "/c/men"), ("Kids", "/c/kids"), ("Ethnic Wear", "/c/ethnic-wear"), ("Western Wear", "/c/western-wear"), ("Casual Wear", "/c/casual-wear"), ("Footwear", "/c/footwear"), ("Accessories", "/c/accessories"), ("Deals", "/deals"), ("Coupons", "/offers"), ("Wishlist", "/wishlist"), ("My account", "/account")] %}
+      <a href="{{ href }}">{{ label }}{{ icon("chevron-right", 18) }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <main id="main">{% block content %}{% endblock %}</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="stack">
+          <a href="/" class="logo"><img src="/static/img/logo.svg" alt="" width="30" height="30">Loomora</a>
+          <p class="muted" style="max-width:300px">Ethnic, western and casual fashion for the whole family, with new offers every week.</p>
+        </div>
+        <div><h4>Shop</h4><ul><li><a href="/c/women">Women</a></li><li><a href="/c/men">Men</a></li><li><a href="/c/kids">Kids</a></li><li><a href="/deals">Deals</a></li><li><a href="/offers">Coupons</a></li></ul></div>
+        <div><h4>Customer care</h4><ul><li><a href="/info/help">Help centre</a></li><li><a href="/info/shipping">Shipping</a></li><li><a href="/info/returns">Returns and exchanges</a></li><li><a href="/account/orders">Track my orders</a></li></ul></div>
+        <div><h4>Policies</h4><ul><li><a href="/info/privacy">Privacy policy</a></li><li><a href="/info/terms">Terms of use</a></li><li><button class="linkish" type="button" onclick="Loomora.openConsent()">Cookie preferences</button></li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 Loomora. Demo store with simulated checkout.</span><span>care@loomora.store · 1800-000-0000</span></div>
+    </div>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite">
+    {% for f in flashes or [] %}<div class="toast {{ 'error' if f.kind == 'error' }}" data-flash>{{ icon('circle-alert' if f.kind == 'error' else 'circle-check', 18) }}<span>{{ f.message }}</span>{% if f.message.startswith('Added to bag') %}<a href="/cart">View bag</a>{% endif %}</div>{% endfor %}
+  </div>
+
+  <div class="consent" id="consent" role="dialog" aria-label="Analytics consent">
+    <strong>Help us improve Loomora</strong>
+    <p class="muted small" style="margin-top:6px">We use anonymous analytics to see which offers and pages are useful. No name, email, phone, address or payment details are ever shared. <a class="link" href="/info/privacy">Learn more</a></p>
+    <div class="row"><button class="btn sm" type="button" onclick="Loomora.setConsent(true)">Accept</button><button class="btn sm ghost" type="button" onclick="Loomora.setConsent(false)">Decline</button></div>
+  </div>
+
+  <div id="zlens-config" hidden data-script-url="{{ settings.zlens_script_url }}" data-site-id="{{ settings.zlens_site_id }}" data-debug="{{ 'true' if settings.zlens_debug else 'false' }}"></div>
+  <script id="zl-events" type="application/json">{{ (zl_events or [])|tojson }}</script>
+  <script src="/static/js/zlens.js?v=1"></script>
+  <script src="/static/js/htmx.min.js"></script>
+  <script src="/static/js/app.js?v=2" defer></script>
+</body>
+</html>

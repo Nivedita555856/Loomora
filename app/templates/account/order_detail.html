@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Order {{ order.number }} | Loomora{% endblock %}
+{% block page %}account{% endblock %}
+{% block content %}
+<div class="container account-grid">
+  {% set active = "orders" %}{% include "account/_nav.html" %}
+  <div>
+    <nav class="crumbs" style="padding-top:0"><a href="/account/orders">My orders</a>{{ icon("chevron-right", 14) }}<span>{{ order.number }}</span></nav>
+    <h1 style="margin-bottom:18px">Order {{ order.number }}</h1>
+    {% include "partials/order_body.html" %}
+  </div>
+</div>
+{% endblock %}

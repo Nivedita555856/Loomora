@@ -1,0 +1,8 @@
+{% from "partials/icons.html" import icon %}
+<nav class="account-nav">
+  <a href="/account" class="{{ 'active' if active == 'profile' }}">{{ icon("user", 18) }}Profile</a>
+  <a href="/account/orders" class="{{ 'active' if active == 'orders' }}">{{ icon("package", 18) }}My orders</a>
+  <a href="/wishlist">{{ icon("heart", 18) }}Wishlist</a>
+  {% if user.is_admin %}<a href="/admin">{{ icon("layout-dashboard", 18) }}Admin dashboard</a>{% endif %}
+  <form method="post" action="/logout"><button type="submit">{{ icon("log-out", 18) }}Sign out</button></form>
+</nav>

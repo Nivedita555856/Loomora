@@ -1,0 +1,53 @@
+{% from "partials/icons.html" import icon %}
+<div id="cart-body">
+{% if totals.lines or totals.unavailable %}
+<div class="cart-layout">
+  <div>
+    {% if totals.free_shipping_gap > 0 %}
+    {% set pct = ((settings.free_shipping_threshold - totals.free_shipping_gap) / settings.free_shipping_threshold * 100)|round|int %}
+    <div class="alert info" style="display:block;margin-bottom:18px">Add <strong>{{ totals.free_shipping_gap|inr }}</strong> more for free delivery<div class="progress"><span style="width:{{ pct }}%"></span></div></div>
+    {% elif totals.lines %}<div class="alert success" style="margin-bottom:18px">{{ icon("truck", 18) }}Your order qualifies for free delivery</div>{% endif %}
+    <div class="panel">
+      {% for ln in totals.lines + totals.unavailable %}
+      <div class="line {{ 'unavailable' if ln in totals.unavailable }}">
+        <a href="/p/{{ ln.product.slug }}?color={{ ln.variant.color|urlencode }}"><img src="{{ ln.image_url }}" alt="{{ ln.product.name }} in {{ ln.variant.color }}"></a>
+        <div>
+          <a class="line-title" href="/p/{{ ln.product.slug }}?color={{ ln.variant.color|urlencode }}">{{ ln.product.name }}</a>
+          <div class="line-opts"><span>Size <b>{{ ln.variant.size }}</b></span><span>Colour <b>{{ ln.variant.color }}</b></span><span>{{ ln.unit_price|inr }} each</span></div>
+          {% if ln.deal_label %}<span class="pill brand" style="margin-bottom:8px">{{ icon("zap", 12) }}{{ ln.deal_label }}</span>{% endif %}
+          {% if ln.free_units %}<span class="pill green" style="margin-bottom:8px">{{ ln.free_units }} free with Buy 2 Get 1</span>{% elif ln.bogo_label %}<span class="pill gold" style="margin-bottom:8px">Buy 2 Get 1 eligible</span>{% endif %}
+          {% if ln.issue %}<p class="danger small" style="margin-bottom:8px">{{ ln.issue }}{% if ln.issue != 'Out of stock' %}. Please reduce the quantity.{% else %}. Please remove it to continue.{% endif %}</p>{% endif %}
+          <div class="line-actions">
+            {% if ln not in totals.unavailable %}
+            <form method="post" action="/cart/items/{{ ln.item.id }}/quantity" hx-post="/cart/items/{{ ln.item.id }}/quantity" hx-trigger="change" hx-target="#cart-body" hx-swap="outerHTML">
+              <label class="sr-only" for="q-{{ ln.item.id }}">Quantity</label>
+              <select id="q-{{ ln.item.id }}" name="quantity">{% for n in range(1, [ln.max_qty, ln.quantity]|max + 1) %}<option value="{{ n }}" {{ 'selected' if n == ln.quantity }}>Qty {{ n }}</option>{% endfor %}</select>
+              <noscript><button class="text-btn" type="submit">Update</button></noscript>
+            </form>
+            {% endif %}
+            <form method="post" action="/cart/items/{{ ln.item.id }}/remove" hx-post="/cart/items/{{ ln.item.id }}/remove" hx-target="#cart-body" hx-swap="outerHTML"><button class="text-btn" type="submit">{{ icon("trash-2", 15) }}Remove</button></form>
+          </div>
+        </div>
+        <div class="line-price">
+          <span class="now">{{ ln.line_total|inr }}</span>
+          {% if ln.line_mrp > ln.line_total %}<span class="strike small">{{ ln.line_mrp|inr }}</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <aside class="sticky">
+    {% set target = "cart" %}{% include "partials/coupon_box.html" %}
+    <div class="panel">
+      <h3 style="font-size:17px">Price details</h3>
+      {% include "partials/totals.html" %}
+      {% if totals.has_issues %}<p class="danger small" style="margin-top:12px">Update the highlighted items to continue.</p><button class="btn block brand" style="margin-top:12px" disabled>Proceed to checkout</button>
+      {% else %}<a class="btn block brand" style="margin-top:16px" href="/checkout">Proceed to checkout {{ icon("arrow-right", 18) }}</a>{% endif %}
+      <p class="muted small row" style="justify-content:center;margin-top:12px;gap:6px">{{ icon("lock", 14) }}Simulated checkout. No payment details needed.</p>
+    </div>
+  </aside>
+</div>
+{% else %}
+<div class="empty">{{ icon("shopping-bag", 40) }}<h3>Your bag is empty</h3><p class="muted">Add your favourite styles and they will show up here.</p><a class="btn" href="/shop">Start shopping</a></div>
+{% endif %}
+</div>

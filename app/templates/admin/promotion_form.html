@@ -1,0 +1,37 @@
+{% extends "admin/base.html" %}
+{% from "partials/macros.html" import field, select_field, checkbox, datetime_field, form_error %}
+{% block admin %}
+<div class="admin-head"><h1>{{ "Edit promotion" if promo else "New promotion" }}</h1></div>
+{{ form_error(errors) }}
+<form method="post" action="{{ '/admin/promotions/%d'|format(promo.id) if promo else '/admin/promotions/new' }}" novalidate>
+  <div class="form-card">
+    <h3>Offer</h3>
+    <div class="form-grid">
+      {{ field("name", "Name", values, errors, attrs='required') }}
+      {{ field("headline", "Headline", values, errors, placeholder="Up to 50% OFF") }}
+      {{ field("description", "Description", values, errors, full=True) }}
+      {{ select_field("offer_type", "Offer type", [("collection", "Collection only (no extra discount)"), ("percent_off", "Extra % off, applied automatically"), ("bogo", "Buy 2 Get 1 free, applied in bag")], values, errors) }}
+      {{ field("discount_percent", "Extra discount % (for extra % off)", values, errors, type="number", attrs='min="1" max="90"') }}
+      {{ field("coupon_code", "Coupon to promote (optional)", values, errors, placeholder="ETHNIC15") }}
+    </div>
+  </div>
+  <div class="form-card">
+    <h3>Products</h3>
+    <p class="muted small" style="margin-bottom:12px">Pick products directly, or set rules. When products are picked, rules are ignored.</p>
+    <div class="form-grid">
+      {{ select_field("category_id", "Category", category_options, values, errors, blank="Any") }}
+      {{ field("tag", "Tag", values, errors, placeholder="summer") }}
+      {{ field("min_discount", "Minimum product discount %", values, errors, type="number", attrs='min="1" max="95"') }}
+      {{ field("max_price", "Maximum price (₹)", values, errors, type="number", attrs='min="1"') }}
+      <div class="field full"><label for="f-products">Selected products (Ctrl/Cmd + click to pick several)</label>
+        <select id="f-products" name="product_ids" multiple class="multi">{% for p in products_all %}<option value="{{ p.id }}" {{ 'selected' if p.id in values.get('product_ids', []) }}>{{ p.name }}</option>{% endfor %}</select></div>
+    </div>
+  </div>
+  <div class="form-card">
+    <h3>Schedule</h3>
+    <div class="form-grid">{{ datetime_field("starts_at", "Starts", values, errors) }}{{ datetime_field("ends_at", "Ends", values, errors) }}</div>
+    <div class="row wrap" style="margin-top:14px;gap:20px">{{ checkbox("is_active", "Active", values) }}{{ checkbox("show_countdown", "Show countdown timer", values) }}</div>
+  </div>
+  <div class="row"><button class="btn" type="submit">Save promotion</button><a class="btn ghost" href="/admin/promotions">Cancel</a></div>
+</form>
+{% endblock %}

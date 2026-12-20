@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block admin %}
+<div class="admin-head"><h1>Dashboard</h1><div class="row"><a class="btn sm" href="/admin/products/new">Add product</a><a class="btn sm ghost" href="/admin/banners/new">New banner</a></div></div>
+<div class="stats">
+  <div class="stat"><span>Revenue</span><strong>{{ stats.revenue|inr }}</strong></div>
+  <div class="stat"><span>Orders</span><strong>{{ stats.orders }}</strong></div>
+  <div class="stat"><span>Average order value</span><strong>{{ stats.aov|inr }}</strong></div>
+  <div class="stat"><span>Active products</span><strong>{{ stats.products }}</strong></div>
+  <div class="stat"><span>Customers</span><strong>{{ stats.customers }}</strong></div>
+  <div class="stat"><span>Low-stock variants</span><strong><a href="/admin/inventory?low=1" class="{{ 'danger' if stats.low_stock }}">{{ stats.low_stock }}</a></strong></div>
+</div>
+<div class="admin-head" style="margin-top:8px"><h2 style="font-size:22px">Recent orders</h2><a class="link" href="/admin/orders">All orders</a></div>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Coupon</th><th>Status</th><th class="num">Total</th></tr></thead>
+  <tbody>{% for o in recent %}<tr><td><a class="link" href="/admin/orders/{{ o.id }}">{{ o.number }}</a><div class="muted small">{{ o.created_at|ist }}</div></td><td>{{ o.full_name }}</td><td>{{ o.item_count }}</td><td>{{ o.coupon_code or "—" }}</td><td><span class="status {{ o.status }}">{{ o.status }}</span></td><td class="num">{{ o.total|inr }}</td></tr>{% else %}<tr><td colspan="6" class="muted">No orders yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="form-grid" style="margin-top:24px;align-items:start">
+  <div><div class="admin-head"><h2 style="font-size:20px">Top banners</h2><a class="link" href="/admin/performance">Details</a></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Banner</th><th class="num">Views</th><th class="num">Clicks</th><th class="num">CTR</th></tr></thead><tbody>{% for b in banners %}<tr><td>{{ b.title }}</td><td class="num">{{ b.impressions }}</td><td class="num">{{ b.clicks }}</td><td class="num">{{ b.ctr }}%</td></tr>{% endfor %}</tbody></table></div></div>
+  <div><div class="admin-head"><h2 style="font-size:20px">Top coupons</h2><a class="link" href="/admin/coupons">Manage</a></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Code</th><th class="num">Applied</th><th class="num">Failed</th><th class="num">Orders</th></tr></thead><tbody>{% for c in coupons %}<tr><td><strong>{{ c.code }}</strong></td><td class="num">{{ c.apply_count }}</td><td class="num">{{ c.fail_count }}</td><td class="num">{{ c.times_used }}</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

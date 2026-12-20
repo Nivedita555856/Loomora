@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/macros.html" import coupon_ticket %}
+{% block title %}Coupons and offers | Loomora{% endblock %}
+{% block page %}offers{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="crumbs"><a href="/">Home</a>{{ icon("chevron-right", 14) }}<span>Coupons</span></nav>
+  <div class="listing-head"><div><h1>Coupons</h1><p>Copy a code, then apply it in your bag or at checkout</p></div></div>
+  {% if coupons %}<div class="coupons">{% for c in coupons %}{{ coupon_ticket(c, "offers") }}{% endfor %}</div>
+  {% else %}<div class="empty">{{ icon("ticket-percent", 36) }}<h3>No coupons right now</h3></div>{% endif %}
+  {% if promotions %}
+  <div class="section-head" style="margin-top:44px"><div><h2>Live promotions</h2></div><a class="link" href="/deals">All deals {{ icon("arrow-right", 16) }}</a></div>
+  <div class="chips">{% for p in promotions %}<a class="chip" href="/deals/{{ p.slug }}" data-zl-promotion="{{ p.slug }}" data-offer-type="{{ p.offer_type }}">{{ icon("tag", 14) }}{{ p.name }}</a>{% endfor %}</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/macros.html" import product_card %}
+{% block title %}Wishlist | Loomora{% endblock %}
+{% block page %}wishlist{% endblock %}
+{% block content %}
+<div class="container" id="wishlist-body">
+  <nav class="crumbs"><a href="/">Home</a>{{ icon("chevron-right", 14) }}<span>Wishlist</span></nav>
+  <div class="listing-head"><div><h1>Wishlist</h1><p>{{ items|length }} saved item{{ 's' if items|length != 1 }}{% if not user and items %} · <a class="link" href="/login?next=/wishlist">Sign in</a> to keep them on every device{% endif %}</p></div></div>
+  {% if items %}
+  <div class="grid products">{% for i in items %}{{ product_card(i.product, prices, wishlist_ids) }}{% endfor %}</div>
+  {% else %}
+  <div class="empty">{{ icon("heart", 40) }}<h3>Your wishlist is empty</h3><p class="muted">Tap the heart on any product to save it here.</p><a class="btn" href="/shop">Discover products</a></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block admin %}
+<div class="admin-head"><h1>Orders</h1>
+  <div class="chips"><a class="chip {{ 'active' if not status }}" href="/admin/orders">All</a>{% for s in statuses %}<a class="chip {{ 'active' if status == s }}" href="/admin/orders?status={{ s }}">{{ s|capitalize }}</a>{% endfor %}</div>
+</div>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Order</th><th>Placed (IST)</th><th>Customer</th><th>Items</th><th>Payment</th><th>Coupon</th><th>Campaign</th><th>Status</th><th class="num">Total</th></tr></thead>
+  <tbody>{% for o in rows %}
+  <tr>
+    <td><a class="link" href="/admin/orders/{{ o.id }}">{{ o.number }}</a></td>
+    <td class="small">{{ o.created_at|ist }}</td>
+    <td>{{ o.full_name }}<div class="muted small">{{ o.city }}</div></td>
+    <td>{{ o.item_count }}</td>
+    <td class="small">{{ o.payment_method|upper }}</td>
+    <td>{{ o.coupon_code or "—" }}</td>
+    <td class="small">{{ o.campaign or "—" }}</td>
+    <td><span class="status {{ o.status }}">{{ o.status }}</span></td>
+    <td class="num">{{ o.total|inr }}</td>
+  </tr>{% else %}<tr><td colspan="9" class="muted">No orders found.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

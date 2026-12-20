@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block admin %}
+<div class="admin-head"><h1>Categories</h1></div>
+<div class="table-wrap" style="margin-bottom:24px"><table class="table">
+  <thead><tr><th>Name</th><th>Type</th><th>Tagline</th><th>Illustration</th><th>Order</th><th>Live</th><th class="num">Products</th><th></th></tr></thead>
+  <tbody>{% for c in rows %}
+  <tr>
+    <td><input type="hidden" form="cat-{{ c.id }}" name="id" value="{{ c.id }}"><input type="hidden" form="cat-{{ c.id }}" name="art_color" value="{{ c.art_color }}"><input class="input" form="cat-{{ c.id }}" name="name" value="{{ c.name }}" style="width:150px" aria-label="Name"></td>
+    <td><select class="input" form="cat-{{ c.id }}" name="kind" style="width:130px"><option value="department" {{ 'selected' if c.kind == 'department' }}>Department</option><option value="style" {{ 'selected' if c.kind == 'style' }}>Style</option></select></td>
+    <td><input class="input" form="cat-{{ c.id }}" name="tagline" value="{{ c.tagline or '' }}" style="width:220px"></td>
+    <td><select class="input" form="cat-{{ c.id }}" name="art" style="width:120px">{% for g in garments %}<option {{ 'selected' if c.art == g }}>{{ g }}</option>{% endfor %}</select></td>
+    <td><input class="input" form="cat-{{ c.id }}" name="position" type="number" value="{{ c.position }}" style="width:70px"></td>
+    <td><input form="cat-{{ c.id }}" type="checkbox" name="is_active" value="true" {{ 'checked' if c.is_active }} aria-label="Live"></td>
+    <td class="num">{{ counts.get(c.id, 0) + style_counts.get(c.id, 0) }}</td>
+    <td><div class="actions"><button class="btn sm ghost" form="cat-{{ c.id }}" type="submit">Save</button><button class="text-btn" form="del-{{ c.id }}" type="submit" aria-label="Delete">{{ icon("trash-2", 15) }}</button></div></td>
+  </tr>{% endfor %}
+  </tbody>
+</table></div>
+{% for c in rows %}<form method="post" action="/admin/categories" id="cat-{{ c.id }}"></form><form method="post" action="/admin/categories/{{ c.id }}/delete" id="del-{{ c.id }}" onsubmit="return confirm('Delete {{ c.name }}?')"></form>{% endfor %}
+<form method="post" action="/admin/categories" class="form-card">
+  <h3>Add category</h3>
+  <div class="form-grid three" style="align-items:end">
+    <div class="field"><label>Name</label><input name="name" required></div>
+    <div class="field"><label>Type</label><select name="kind"><option value="department">Department</option><option value="style">Style</option></select></div>
+    <div class="field"><label>Tagline</label><input name="tagline"></div>
+    <div class="field"><label>Illustration</label><select name="art">{% for g in garments %}<option>{{ g }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Tile colour</label><div class="color-input"><input type="color" value="#1f2937" oninput="this.nextElementSibling.value=this.value"><input name="art_color" value="#1f2937" maxlength="7"></div></div>
+    <div class="field"><label>Order</label><input name="position" type="number" value="{{ rows|length + 1 }}"></div>
+  </div>
+  <input type="hidden" name="is_active" value="true">
+  <button class="btn" type="submit" style="margin-top:14px">{{ icon("plus", 16) }}Add category</button>
+</form>
+{% endblock %}

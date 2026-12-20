@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/macros.html" import countdown %}
+{% block title %}Deals and offers | Loomora{% endblock %}
+{% block page %}deals{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="crumbs"><a href="/">Home</a>{{ icon("chevron-right", 14) }}<span>Deals</span></nav>
+  <div class="listing-head"><div><h1>Deals and offers</h1><p>Live promotions across the store</p></div><a class="btn ghost sm" href="/offers">{{ icon("ticket-percent", 16) }}See coupons</a></div>
+  {% if promotions %}
+  <div class="promo-grid">
+    {% for p in promotions %}
+    <a class="promo-card" href="/deals/{{ p.slug }}" style="background:{{ ['#fbeee6', '#eef5f1', '#fff7e0', '#f3eefe', '#e9f3ec', '#eef2ff'][loop.index0 % 6] }}" data-zl-promotion="{{ p.slug }}" data-offer-type="{{ p.offer_type }}">
+      <div>
+        <span class="eyebrow accent" style="margin:0">{{ {"percent_off": "Extra discount", "bogo": "Bundle offer", "collection": "Collection"}[p.offer_type] }}</span>
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.headline }}</p>
+        {% if p.show_countdown %}<div style="margin-top:12px">{{ countdown(p.ends_at) }}</div>{% else %}<p class="small muted" style="margin-top:10px">Ends {{ p.ends_at|ist("%d %b %Y") }}</p>{% endif %}
+        <span class="cta accent">Shop now {{ icon("arrow-right", 16) }}</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">{{ icon("tag", 36) }}<h3>No live deals right now</h3><p class="muted">New offers drop every week. Check back soon.</p><a class="btn" href="/shop">Browse products</a></div>
+  {% endif %}
+</div>
+{% endblock %}

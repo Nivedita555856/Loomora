@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block admin %}
+<div class="admin-head"><h1>Products</h1><div class="row"><form method="get"><input class="input" name="q" value="{{ q }}" placeholder="Search products" style="width:220px"></form><a class="btn sm" href="/admin/products/new">{{ icon("plus", 16) }}Add product</a></div></div>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th></th><th>Product</th><th>Category</th><th class="num">MRP</th><th class="num">Price</th><th class="num">Stock</th><th class="num">Sold</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for p in products %}
+  <tr>
+    <td><img src="{{ p.image_for() }}" alt=""></td>
+    <td><strong>{{ p.name }}</strong><div class="muted small">{{ p.colors|length }} colours · {{ p.variants|length }} variants</div></td>
+    <td>{{ p.category.name }}</td>
+    <td class="num">{{ p.mrp|inr }}</td><td class="num">{{ p.price|inr }}</td>
+    <td class="num {{ 'danger' if p.total_stock <= 5 }}">{{ p.total_stock }}</td><td class="num">{{ p.sold_count }}</td>
+    <td>{% if p.is_active %}<span class="on">Live</span>{% else %}<span class="off">Hidden</span>{% endif %}</td>
+    <td><div class="actions"><a class="btn sm ghost" href="/admin/products/{{ p.id }}">Edit</a><a class="btn sm ghost" href="/p/{{ p.slug }}" target="_blank" aria-label="View in store">{{ icon("eye", 15) }}</a></div></td>
+  </tr>
+  {% else %}<tr><td colspan="9" class="muted">No products found.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ title }} | Loomora{% endblock %}
+{% block page %}info{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="info-page">
+    <h1>{{ title }}</h1>
+    {% for heading, body in sections %}<section><h3>{{ heading }}</h3><p class="muted">{{ body }}</p></section>{% endfor %}
+    {% if slug == "privacy" %}<button class="btn ghost" style="margin-top:20px" type="button" onclick="Loomora.openConsent()">Change analytics choice</button>{% endif %}
+  </div>
+</div>
+{% endblock %}

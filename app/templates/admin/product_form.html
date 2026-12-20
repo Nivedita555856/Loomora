@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/macros.html" import field, select_field, checkbox, form_error %}
+{% block admin %}
+<div class="admin-head"><h1>{{ product.name if product else "New product" }}</h1>{% if product %}<a class="btn sm ghost" href="/p/{{ product.slug }}" target="_blank">{{ icon("eye", 15) }}View in store</a>{% endif %}</div>
+{{ form_error(errors) }}
+<form method="post" action="{{ '/admin/products/%d'|format(product.id) if product else '/admin/products/new' }}" class="form-card" novalidate>
+  <h3>Details</h3>
+  <div class="form-grid">
+    {{ field("name", "Name", values, errors, full=True, attrs='required maxlength="160"') }}
+    <div class="field {{ 'invalid' if errors.get('category_id') }}"><label for="f-category_id">Department</label><select id="f-category_id" name="category_id">{% for c in categories if c.kind == "department" %}<option value="{{ c.id }}" {{ 'selected' if values.get('category_id')|string == c.id|string }}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-style_id">Style</label><select id="f-style_id" name="style_id"><option value="">None</option>{% for c in categories if c.kind == "style" %}<option value="{{ c.id }}" {{ 'selected' if values.get('style_id')|string == c.id|string }}>{{ c.name }}</option>{% endfor %}</select></div>
+    {{ field("mrp", "MRP (₹)", values, errors, type="number", attrs='min="1" step="0.01" required') }}
+    {{ field("price", "Selling price (₹)", values, errors, type="number", attrs='min="1" step="0.01" required') }}
+    <div class="field"><label for="f-garment">Illustration type</label><select id="f-garment" name="garment">{% for g in garments %}<option {{ 'selected' if values.get('garment') == g }}>{{ g }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-pattern">Pattern</label><select id="f-pattern" name="pattern">{% for p in patterns %}<option {{ 'selected' if values.get('pattern') == p }}>{{ p }}</option>{% endfor %}</select></div>
+    {{ field("brand", "Brand", values, errors) }}
+    {{ field("material", "Material", values, errors) }}
+    {{ field("tags", "Tags (comma separated)", values, errors, full=True, placeholder="festive, summer, wedding") }}
+    <div class="field full"><label for="f-description">Description</label><textarea id="f-description" name="description" maxlength="4000">{{ values.get('description') or '' }}</textarea></div>
+  </div>
+  <div class="row wrap" style="margin-top:14px;gap:20px">{{ checkbox("is_active", "Live in store", values) }}{{ checkbox("is_new", "New arrival", values) }}{{ checkbox("is_trending", "Trending", values) }}</div>
+  <div class="row" style="margin-top:18px"><button class="btn" type="submit">Save product</button><a class="btn ghost" href="/admin/products">Cancel</a></div>
+</form>
+
+{% if product %}
+<div class="form-card" id="variants">
+  <h3>Sizes, colours and stock</h3>
+  <div class="table-wrap" style="margin-bottom:16px"><table class="table">
+    <thead><tr><th>SKU</th><th>Size</th><th>Colour</th><th>Stock</th><th></th></tr></thead>
+    <tbody>{% for v in product.variants %}
+      <tr>
+        <td class="small">{{ v.sku }}</td><td>{{ v.size }}</td><td><span class="row" style="gap:6px"><i style="width:14px;height:14px;border-radius:99px;background:{{ v.color_hex }};display:inline-block;border:1px solid #0002"></i>{{ v.color }}</span></td>
+        <td><form method="post" action="/admin/variants/{{ v.id }}" class="row" style="gap:6px"><input class="input" type="number" name="stock" min="0" value="{{ v.stock }}" aria-label="Stock"><button class="btn sm ghost" type="submit">Update</button></form></td>
+        <td><form method="post" action="/admin/variants/{{ v.id }}/delete" onsubmit="return confirm('Remove {{ v.size }} / {{ v.color }}?')"><button class="text-btn" type="submit">{{ icon("trash-2", 15) }}Remove</button></form></td>
+      </tr>{% else %}<tr><td colspan="5" class="muted">No variants yet. Add at least one size and colour so customers can buy this product.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <form method="post" action="/admin/products/{{ product.id }}/variants" class="form-grid three" style="align-items:end">
+    <div class="field"><label>Size</label><input name="size" required placeholder="M, UK7, 4-5Y, Free"></div>
+    <div class="field"><label>Colour name</label><input name="color" required placeholder="Ruby"></div>
+    <div class="field"><label>Colour</label><div class="color-input"><input type="color" value="#b4235a" oninput="this.nextElementSibling.value=this.value"><input name="color_hex" value="#b4235a" maxlength="7"></div></div>
+    <div class="field"><label>Stock</label><input name="stock" type="number" min="0" value="10"></div>
+    <div><button class="btn" type="submit">{{ icon("plus", 16) }}Add variant</button></div>
+  </form>
+</div>
+
+<div class="form-card" id="images">
+  <div class="row between wrap" style="margin-bottom:14px"><h3 style="margin:0">Images</h3><form method="post" action="/admin/products/{{ product.id }}/images/regenerate"><button class="btn sm ghost" type="submit">{{ icon("refresh-cw", 15) }}Regenerate illustrations</button></form></div>
+  <div class="image-grid">{% for img in product.images %}
+    <figure><img src="{{ img.url }}" alt="{{ img.alt }}"><figcaption><span>{{ img.color or "All colours" }}</span><form method="post" action="/admin/images/{{ img.id }}/delete"><button class="text-btn" type="submit" aria-label="Delete image">{{ icon("trash-2", 14) }}</button></form></figcaption></figure>
+  {% else %}<p class="muted">No images yet.</p>{% endfor %}</div>
+  <form method="post" action="/admin/products/{{ product.id }}/images" enctype="multipart/form-data" class="form-grid three" style="align-items:end;margin-top:18px">
+    <div class="field"><label>Upload photo (JPG, PNG or WebP)</label><input type="file" name="image" accept="image/*" required style="padding-top:10px"></div>
+    <div class="field"><label>Shows colour</label><select name="color"><option value="">All colours</option>{% for c, _ in product.colors %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div class="stack"><label class="check"><input type="checkbox" name="primary" value="1">Make it the main image</label><button class="btn" type="submit">{{ icon("upload", 16) }}Upload</button></div>
+  </form>
+</div>
+
+<form method="post" action="/admin/products/{{ product.id }}/delete" onsubmit="return confirm('Delete this product permanently? Past orders keep their details.')"><button class="btn ghost" type="submit" style="color:var(--danger)">{{ icon("trash-2", 16) }}Delete product</button></form>
+{% endif %}
+{% endblock %}

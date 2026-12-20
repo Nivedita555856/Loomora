@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/macros.html" import field %}
+{% block title %}Checkout | Loomora{% endblock %}
+{% block page %}checkout{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="crumbs"><a href="/cart">Bag</a>{{ icon("chevron-right", 14) }}<span>Checkout</span></nav>
+  <div class="listing-head"><div><h1>Checkout</h1>{% if not user %}<p>Checking out as a guest · <a class="link" href="/login?next=/checkout">Sign in</a> to save this order to your account</p>{% endif %}</div></div>
+  <div class="cart-layout">
+    <form id="checkout-form" method="post" action="/checkout" novalidate>
+      {% if errors %}<div class="alert error" style="margin-bottom:16px">{{ icon("circle-alert", 18) }}Please correct the highlighted fields.</div>{% endif %}
+      <div class="panel">
+        <h3 style="font-size:17px">Contact</h3>
+        <div class="form-grid">
+          {{ field("full_name", "Full name", values, errors, attrs='autocomplete="name" required maxlength="120"') }}
+          {{ field("phone", "Mobile number", values, errors, type="tel", attrs='autocomplete="tel-national" inputmode="numeric" maxlength="10" required', placeholder="10-digit mobile") }}
+          {{ field("email", "Email", values, errors, type="email", attrs='autocomplete="email" required', full=True, placeholder="For your order confirmation") }}
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:17px">Delivery address</h3>
+        <div class="form-grid">
+          {{ field("address_line", "House, street and area", values, errors, attrs='autocomplete="street-address" required maxlength="255"', full=True) }}
+          {{ field("city", "City", values, errors, attrs='autocomplete="address-level2" required maxlength="80"') }}
+          {{ field("pincode", "PIN code", values, errors, attrs='autocomplete="postal-code" inputmode="numeric" maxlength="6" required', placeholder="6 digits") }}
+          <div class="field full {{ 'invalid' if errors.get('state') }}">
+            <label for="f-state">State</label>
+            <select id="f-state" name="state" required><option value="">Select state</option>{% for s in states %}<option {{ 'selected' if values.get('state') == s }}>{{ s }}</option>{% endfor %}</select>
+            {% if errors.get('state') %}<span class="error">{{ errors.state }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:17px">Payment</h3>
+        <div class="pay-options">
+          {% for value, label, note, ic in [("cod", "Cash on delivery", "Pay when your order arrives", "banknote"), ("upi", "UPI (simulated)", "No UPI ID needed in this demo", "smartphone"), ("card", "Card (simulated)", "No card details are collected", "credit-card")] %}
+          <label class="pay-option"><input type="radio" name="payment_method" value="{{ value }}" {{ 'checked' if values.get('payment_method', 'cod') == value }}>{{ icon(ic, 20) }}<span>{{ label }}<small>{{ note }}</small></span></label>
+          {% endfor %}
+        </div>
+      </div>
+    </form>
+    <aside class="sticky">{% include "partials/checkout_summary.html" %}</aside>
+  </div>
+</div>
+{% endblock %}

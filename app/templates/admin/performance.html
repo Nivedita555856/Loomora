@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% block admin %}
+<div class="admin-head"><div><h1>Promotion performance</h1><p class="muted">Store-side counts. Detailed behaviour is available in zLens.</p></div></div>
+{% set max_ctr = (banners|map(attribute="ctr")|max) if banners else 0 %}
+<h2 style="font-size:20px;margin-bottom:12px">Banners</h2>
+<div class="table-wrap" style="margin-bottom:28px"><table class="table">
+  <thead><tr><th>Banner</th><th>Placement</th><th class="num">Views</th><th class="num">Clicks</th><th>CTR</th><th class="num">Orders</th><th class="num">Revenue</th></tr></thead>
+  <tbody>{% for b in banners %}{% set o = banner_orders.get(b.id, (0, 0)) %}
+  <tr><td><strong>{{ b.title }}</strong><div class="muted small">{{ b.campaign }}</div></td><td class="small">{{ b.placement }}</td><td class="num">{{ b.impressions }}</td><td class="num">{{ b.clicks }}</td>
+  <td><div class="row" style="gap:8px"><div class="bar"><span style="width:{{ (b.ctr / max_ctr * 100) if max_ctr else 0 }}%"></span></div><span class="small">{{ b.ctr }}%</span></div></td>
+  <td class="num">{{ o[0] }}</td><td class="num">{{ (o[1] or 0)|inr }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+<h2 style="font-size:20px;margin-bottom:12px">Coupons</h2>
+<div class="table-wrap" style="margin-bottom:28px"><table class="table">
+  <thead><tr><th>Code</th><th class="num">Applied</th><th class="num">Failed</th><th class="num">Success rate</th><th class="num">Orders</th><th class="num">Discount given</th><th class="num">Revenue</th></tr></thead>
+  <tbody>{% for c in coupons %}{% set m = coupon_money.get(c.code, (0, 0)) %}{% set tries = c.apply_count + c.fail_count %}
+  <tr><td><strong>{{ c.code }}</strong></td><td class="num">{{ c.apply_count }}</td><td class="num">{{ c.fail_count }}</td><td class="num">{{ ((c.apply_count / tries * 100)|round(1)) if tries else 0 }}%</td><td class="num">{{ c.times_used }}</td><td class="num">{{ (m[0] or 0)|inr }}</td><td class="num">{{ (m[1] or 0)|inr }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+<h2 style="font-size:20px;margin-bottom:12px">Orders by campaign</h2>
+<div class="table-wrap" style="margin-bottom:28px"><table class="table">
+  <thead><tr><th>Campaign</th><th class="num">Orders</th><th class="num">Revenue</th></tr></thead>
+  <tbody>{% for name, count, total in campaigns %}<tr><td>{{ name }}</td><td class="num">{{ count }}</td><td class="num">{{ total|inr }}</td></tr>{% else %}<tr><td colspan="3" class="muted">No orders from banner clicks yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="form-grid" style="align-items:start">
+  <div><h2 style="font-size:20px;margin-bottom:12px">Most viewed products</h2><div class="table-wrap"><table class="table"><tbody>{% for p in viewed %}<tr><td>{{ p.name }}</td><td class="num">{{ p.view_count }} views</td></tr>{% endfor %}</tbody></table></div></div>
+  <div><h2 style="font-size:20px;margin-bottom:12px">Best sellers</h2><div class="table-wrap"><table class="table"><tbody>{% for p in sold %}<tr><td>{{ p.name }}</td><td class="num">{{ p.sold_count }} sold</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

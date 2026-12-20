@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/macros.html" import product_card, wish_button, countdown %}
+{% block title %}{{ product.name }} | Loomora{% endblock %}
+{% block description %}{{ product.description }}{% endblock %}
+{% block page %}product{% endblock %}
+{% block content %}
+{% set info = prices.of(product) %}
+<div class="container">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a>{{ icon("chevron-right", 14) }}<a href="/c/{{ product.category.slug }}">{{ product.category.name }}</a>{% if product.style %}{{ icon("chevron-right", 14) }}<a href="/c/{{ product.style.slug }}">{{ product.style.name }}</a>{% endif %}{{ icon("chevron-right", 14) }}<span>{{ product.name }}</span></nav>
+
+  <div class="pdp" data-pdp data-product-id="{{ product.id }}">
+    <div class="gallery">
+      <div class="thumbs" id="thumbs"></div>
+      <div class="main-image">{% set first = product.images_for(selected_color) %}<img id="main-image" src="{{ first[0].url if first else '/static/img/placeholder.svg' }}" alt="{{ first[0].alt if first else product.name }}" width="600" height="750"></div>
+    </div>
+
+    <div class="pdp-info">
+      <div>
+        <div class="brand-name">{{ product.brand }}</div>
+        <h1 style="margin-top:6px">{{ product.name }}</h1>
+        {% if product.rating_count %}<a href="#reviews" class="card-meta" style="margin-top:10px;font-size:14px"><span class="stars">{{ icon("star", 15) }}{{ "%.1f"|format(product.rating_avg) }}</span><span>{{ product.rating_count }} review{{ 's' if product.rating_count != 1 }}</span></a>{% endif %}
+      </div>
+
+      <div class="pdp-price">
+        <div class="price"><span class="now">{{ info.price|inr }}</span>{% if info.mrp > info.price %}<span class="strike">MRP {{ info.mrp|inr }}</span><span class="off" style="font-size:15px">{{ info.discount_percent }}% off</span>{% endif %}</div>
+        <p class="note">Inclusive of all taxes</p>
+      </div>
+
+      {% if info.deal or info.bogo or product.style and product.style.slug == 'ethnic-wear' %}
+      <div class="offer-list">
+        {% if info.deal %}<div class="offer deal">{{ icon("zap", 18) }}<span><strong>{{ info.deal.name }}:</strong> extra {{ info.deal.discount_percent }}% off applied</span>{% if info.deal.show_countdown %}<span style="margin-left:auto" class="small" data-countdown="{{ info.deal.ends_at|iso_utc }}"></span>{% endif %}</div>{% endif %}
+        {% if info.bogo %}<a class="offer" href="/deals/{{ info.bogo.slug }}" data-zl-promotion="{{ info.bogo.slug }}" data-offer-type="bogo">{{ icon("gift", 18) }}<span><strong>Buy 2 Get 1 Free</strong> on casual wear. Applied in your bag.</span></a>{% endif %}
+        {% if product.style and product.style.slug == 'ethnic-wear' %}<div class="offer" data-zl-coupon="ETHNIC15" data-placement="product">{{ icon("ticket-percent", 18) }}<span>Extra 15% off with code <strong>ETHNIC15</strong></span><button class="btn sm ghost" style="margin-left:auto" type="button" data-copy="ETHNIC15">Copy</button></div>{% endif %}
+      </div>
+      {% endif %}
+
+      <form id="add-form" action="/cart/add" method="post" hx-post="/cart/add" hx-swap="none" class="stack" style="--gap:18px">
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <input type="hidden" name="color" value="{{ selected_color }}">
+        <input type="hidden" name="size" value="">
+        <div>
+          <div class="option-label"><span>Colour: <span id="color-label" style="font-weight:500">{{ selected_color }}</span></span></div>
+          <div class="color-options">{% for name, hex in product.colors %}<button type="button" class="color-opt {{ 'active' if name == selected_color }}" style="background:{{ hex }}" data-color="{{ name }}" aria-label="{{ name }}" aria-pressed="{{ 'true' if name == selected_color else 'false' }}" title="{{ name }}"></button>{% endfor %}</div>
+        </div>
+        <div>
+          <div class="option-label"><span>Size</span>{% if sizes != ['Free'] %}<span class="muted small" style="font-weight:400">Regular fit</span>{% endif %}</div>
+          <div class="size-options">{% for s in sizes %}<button type="button" class="size-opt" data-size="{{ s }}">{{ s }}</button>{% endfor %}</div>
+          <p class="stock-note" id="stock-note" aria-live="polite" style="margin-top:8px"></p>
+        </div>
+        <div class="buy-row">
+          <div class="qty"><button type="button" data-qty="-1" aria-label="Decrease quantity">{{ icon("minus", 16) }}</button><input type="number" name="quantity" value="1" min="1" max="10" aria-label="Quantity"><button type="button" data-qty="1" aria-label="Increase quantity">{{ icon("plus", 16) }}</button></div>
+          <button class="btn brand" id="add-btn" type="submit">{{ icon("shopping-bag", 18) }}Add to bag</button>
+          <div class="wish">{{ wish_button(product.id, product.id in wishlist_ids, "lg") }}</div>
+        </div>
+      </form>
+
+      <div class="assure">
+        <div>{{ icon("truck", 20) }}Free delivery over ₹999</div>
+        <div>{{ icon("rotate-ccw", 20) }}15-day returns</div>
+        <div>{{ icon("shield-check", 20) }}Quality checked</div>
+      </div>
+
+      <div class="details">
+        <details open><summary>Description {{ icon("chevron-down", 18) }}</summary><p>{{ product.description }}</p></details>
+        <details><summary>Product details {{ icon("chevron-down", 18) }}</summary>
+          <dl><dt>Material</dt><dd>{{ product.material or "—" }}</dd><dt>Category</dt><dd>{{ product.category.name }}{% if product.style %} · {{ product.style.name }}{% endif %}</dd><dt>Colours</dt><dd>{{ product.colors|map('first')|join(', ') }}</dd><dt>Care</dt><dd>Gentle machine wash or dry clean</dd></dl>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" id="reviews">
+    <div class="section-head"><h2>Ratings and reviews</h2></div>
+    <div class="reviews">
+      <div class="stack">
+        {% if product.rating_count %}<div class="rating-big">{{ "%.1f"|format(product.rating_avg) }}</div><div class="muted">Based on {{ product.rating_count }} review{{ 's' if product.rating_count != 1 }}</div>{% else %}<p class="muted">No reviews yet.</p>{% endif %}
+        {% if can_review %}
+        <form method="post" action="/p/{{ product.slug }}/reviews" class="panel stack">
+          <strong>Write a review</strong>
+          <div class="star-input">{% for n in [5, 4, 3, 2, 1] %}<input type="radio" id="r{{ n }}" name="rating" value="{{ n }}" required><label for="r{{ n }}" aria-label="{{ n }} star">{{ icon("star", 24) }}</label>{% endfor %}</div>
+          <div class="field"><label for="rv-title">Title</label><input id="rv-title" name="title" maxlength="120" required></div>
+          <div class="field"><label for="rv-body">Review</label><textarea id="rv-body" name="body" maxlength="2000" required></textarea></div>
+          <button class="btn sm" type="submit">Post review</button>
+        </form>
+        {% elif not user %}<a class="link" href="/login?next=/p/{{ product.slug }}">Sign in to write a review</a>{% endif %}
+      </div>
+      <div>
+        {% for r in product.reviews %}
+        <article class="review">
+          <div class="row"><span class="stars">{% for _ in range(r.rating) %}{{ icon("star", 14) }}{% endfor %}</span><span class="muted small">{{ r.author_name }} · {{ r.created_at|ist("%d %b %Y") }}</span></div>
+          <h4>{{ r.title }}</h4><p class="muted">{{ r.body }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% if look %}
+  <section class="section look" data-reco="complete_the_look">
+    <div class="section-head"><div><h2>Complete the look</h2><p class="muted">Picked for this {{ product.garment }} by Loomora AI, from what pairs well and what shoppers buy together</p></div><span class="ai-chip">AI picks</span></div>
+    <div class="rail">{% for p in look %}{{ product_card(p, prices, wishlist_ids) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  {% if related %}
+  <section class="section">
+    <div class="section-head"><h2>You may also like</h2></div>
+    <div class="rail">{% for p in related %}{{ product_card(p, prices, wishlist_ids) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+<script id="gallery-data" type="application/json">{{ gallery|tojson }}</script>
+<script id="stock-data" type="application/json">{{ stock_map|tojson }}</script>
+{% endblock %}

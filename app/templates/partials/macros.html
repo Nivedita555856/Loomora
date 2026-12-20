@@ -1,0 +1,109 @@
+{% from "partials/icons.html" import icon %}
+{% macro product_card(p, prices, wishlist_ids, position=0, list_name="") -%}
+{% set info = prices.of(p) %}
+{% set imgs = p.images_for(None) %}
+<article class="card">
+  <a href="/p/{{ p.slug }}" class="card-media" aria-label="{{ p.name }}">
+    <img src="{{ imgs[0].url if imgs else '/static/img/placeholder.svg' }}" alt="{{ imgs[0].alt if imgs else p.name }}" loading="lazy" width="600" height="750">
+    {% if imgs|length > 2 %}<img class="alt" src="{{ imgs[2].url }}" alt="" loading="lazy" width="600" height="750">{% endif %}
+    <span class="card-badges">
+      {% if info.deal %}<span class="pill brand">{{ icon("zap", 12) }}{{ info.deal.name }}</span>
+      {% elif info.discount_percent >= 40 %}<span class="pill dark">{{ info.discount_percent }}% OFF</span>{% endif %}
+      {% if info.bogo %}<span class="pill gold">Buy 2 Get 1</span>{% endif %}
+      {% if p.is_new and not info.deal %}<span class="pill">New</span>{% endif %}
+    </span>
+  </a>
+  <div class="wish">{{ wish_button(p.id, p.id in wishlist_ids) }}</div>
+  <a href="/p/{{ p.slug }}" class="card-body">
+    <span class="card-title">{{ p.name }}</span>
+    <span class="price"><span class="now">{{ info.price|inr }}</span>{% if info.mrp > info.price %}<span class="strike small">{{ info.mrp|inr }}</span><span class="off">{{ info.discount_percent }}% off</span>{% endif %}</span>
+    <span class="card-meta">
+      {% if p.rating_count %}<span class="stars">{{ icon("star", 13) }}{{ "%.1f"|format(p.rating_avg) }}</span><span>({{ p.rating_count }})</span>{% endif %}
+      <span class="swatches" style="margin-left:auto">{% for name, hex in p.colors[:4] %}<i style="background:{{ hex }}" title="{{ name }}"></i>{% endfor %}</span>
+    </span>
+  </a>
+</article>
+{%- endmacro %}
+
+{% macro wish_button(product_id, saved, size="sm") -%}
+<button type="button" class="{{ 'saved' if saved }}" aria-label="{{ 'Remove from wishlist' if saved else 'Save to wishlist' }}" aria-pressed="{{ 'true' if saved else 'false' }}"
+  hx-post="/wishlist/toggle/{{ product_id }}" hx-vals='{"size": "{{ size }}"}' hx-swap="outerHTML">{{ icon("heart", 20 if size == "lg" else 18) }}</button>
+{%- endmacro %}
+
+{% macro banner_art(b, limit=3) -%}
+{% if b.image_url %}<img class="photo" src="{{ b.image_url }}" alt="{{ b.title }}">
+{% else %}{% for g, c in b.art_items[:limit] %}<img src="/art/{{ g }}/plain/{{ c }}/0.svg" alt="" loading="lazy">{% endfor %}{% endif %}
+{%- endmacro %}
+
+{% macro banner_attrs(b, position) -%}
+data-zl-banner="{{ b.id }}" data-campaign="{{ b.campaign }}" data-placement="{{ b.placement }}" data-position="{{ position }}"
+{%- endmacro %}
+
+{% macro promo_card(b, position) -%}
+<a href="/promo/{{ b.id }}" class="promo-card" style="background:{{ b.bg_color }};color:{{ b.text_color }}" {{ banner_attrs(b, position) }}>
+  <div>
+    <span class="eyebrow" style="color:{{ b.accent_color }};margin:0">{{ b.eyebrow }}</span>
+    <h3>{{ b.title }}</h3>
+    <p>{{ b.subtitle }}</p>
+    {% if b.promotion and b.promotion.show_countdown %}<div class="countdown {{ 'light' if b.text_color == '#ffffff' }}" data-countdown="{{ b.promotion.ends_at|iso_utc }}" style="margin-top:12px;font-size:13px"></div>{% endif %}
+    <span class="cta" style="color:{{ b.accent_color }}">{{ b.cta_label }} {{ icon("arrow-right", 16) }}</span>
+  </div>
+  {% if b.image_url %}<img src="{{ b.image_url }}" alt="" style="border-radius:12px;object-fit:cover">{% elif b.art_items %}{% set g, c = b.art_items[0] %}<img src="/art/{{ g }}/plain/{{ c }}/0.svg" alt="" loading="lazy">{% endif %}
+</a>
+{%- endmacro %}
+
+{% macro countdown(end, light=False) -%}
+<span class="countdown {{ 'light' if light }}" data-countdown="{{ end|iso_utc }}">{{ icon("clock", 16) }}Ends in <span class="t"><span>00d</span><span>00h</span><span>00m</span><span>00s</span></span></span>
+{%- endmacro %}
+
+{% macro coupon_ticket(c, placement="home") -%}
+<div class="coupon" data-zl-coupon="{{ c.code }}" data-placement="{{ placement }}">
+  <span class="big">{{ c.label }}</span>
+  <div><strong>{{ c.title }}</strong><p class="muted small">{{ c.description }}</p></div>
+  <div class="code"><span>{{ c.code }}</span><button type="button" data-copy="{{ c.code }}">{{ icon("copy", 14) }}Copy</button></div>
+</div>
+{%- endmacro %}
+
+{% macro field(name, label, values, errors, type="text", attrs="", full=False, placeholder="") -%}
+<div class="field {{ 'full' if full }} {{ 'invalid' if errors.get(name) }}">
+  <label for="f-{{ name }}">{{ label }}</label>
+  <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name) if values.get(name) is not none else '' }}" placeholder="{{ placeholder }}" {{ attrs|safe }}>
+  {% if errors.get(name) %}<span class="error">{{ errors.get(name) }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro select_field(name, label, options, values, errors, blank=None, full=False) -%}
+<div class="field {{ 'full' if full }} {{ 'invalid' if errors.get(name) }}">
+  <label for="f-{{ name }}">{{ label }}</label>
+  <select id="f-{{ name }}" name="{{ name }}">
+    {% if blank is not none %}<option value="">{{ blank }}</option>{% endif %}
+    {% for value, text in options %}<option value="{{ value }}" {{ 'selected' if values.get(name)|string == value|string }}>{{ text }}</option>{% endfor %}
+  </select>
+  {% if errors.get(name) %}<span class="error">{{ errors.get(name) }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro checkbox(name, label, values) -%}
+<label class="check"><input type="checkbox" name="{{ name }}" value="true" {{ 'checked' if values.get(name) in (True, 'true', 'on') }}>{{ label }}</label>
+{%- endmacro %}
+
+{% macro datetime_field(name, label, values, errors) -%}
+{% set v = values.get(name) %}
+<div class="field {{ 'invalid' if errors.get(name) }}">
+  <label for="f-{{ name }}">{{ label }} (IST)</label>
+  <input id="f-{{ name }}" type="datetime-local" name="{{ name }}" value="{{ v|local_input if v is not string else v }}" required>
+  {% if errors.get(name) %}<span class="error">{{ errors.get(name) }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro color_field(name, label, values, errors) -%}
+<div class="field {{ 'invalid' if errors.get(name) }}">
+  <label for="f-{{ name }}">{{ label }}</label>
+  <div class="color-input"><input type="color" value="{{ values.get(name) or '#111111' }}" oninput="this.nextElementSibling.value=this.value"><input id="f-{{ name }}" name="{{ name }}" value="{{ values.get(name) or '#111111' }}" maxlength="7" pattern="#[0-9a-fA-F]{6}"></div>
+  {% if errors.get(name) %}<span class="error">{{ errors.get(name) }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro form_error(errors) -%}
+{% if errors.get('form') %}<div class="alert error" style="margin-bottom:16px">{{ errors.form }}</div>{% elif errors %}<div class="alert error" style="margin-bottom:16px">Please correct the highlighted fields.</div>{% endif %}
+{%- endmacro %}

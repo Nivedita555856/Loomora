@@ -1,0 +1,4 @@
+{% from "partials/macros.html" import product_card %}
+{% if picks %}<div class="rail">{% for p in picks %}{{ product_card(p, prices, wishlist_ids) }}{% endfor %}</div>
+<p class="muted small" style="margin-top:10px">Matched to “{{ vibe_name }}” by comparing every product's description, fabric, pattern and tags.</p>
+{% else %}<p class="muted">Nothing matches this vibe yet.</p>{% endif %}
